@@ -772,7 +772,7 @@ textarea{font:inherit;color:var(--ink);background:var(--soft);border:2px solid v
   <div class="ui">
     <div class="top">
       <div class="week" id="week"></div>
-      <div class="chips"><span class="hud jumps" id="jumps" hidden aria-label="Loncat ke level (untuk uji coba)"><button class="jump" data-lv="1">L1</button><button class="jump" data-lv="2">L2</button><button class="jump" data-lv="3">L3</button><button class="jump" data-lv="4">L4</button></span><span class="hud jumps" id="snd"><button class="jump" id="bgm" aria-pressed="true" aria-label="Musik latar">🎵</button><button class="jump" id="sfxb" aria-pressed="true" aria-label="Efek suara">🔊</button><button class="jump" id="fsb" aria-pressed="false" aria-label="Layar penuh" title="Layar penuh">⛶</button><button class="jump" id="howb" aria-label="Cara bermain" title="Cara bermain">?</button></span><span class="hud" id="hudLvl">Level 1</span><span class="hud" id="hudTime" hidden aria-live="off">⏱ 15:00</span><span class="hud" id="hudDay">Senin · Cerah</span><span class="hud" id="hudSold" hidden></span><span class="hud" id="hudRev" hidden></span><span class="hud" id="score">0 poin</span></div>
+      <div class="chips"><span class="hud jumps" id="jumps" hidden aria-label="Loncat ke level (untuk uji coba)"><button class="jump" data-lv="1">L1</button><button class="jump" data-lv="2">L2</button><button class="jump" data-lv="3">L3</button><button class="jump" data-lv="4">L4</button><button class="jump" id="nextb" aria-label="Lewati soal ini(guru)" title="Lewati soal ini">Next ▶️</button>"</span><span class="hud jumps" id="snd"><button class="jump" id="bgm" aria-pressed="true" aria-label="Musik latar">🎵</button><button class="jump" id="sfxb" aria-pressed="true" aria-label="Efek suara">🔊</button><button class="jump" id="fsb" aria-pressed="false" aria-label="Layar penuh" title="Layar penuh">⛶</button><button class="jump" id="howb" aria-label="Cara bermain" title="Cara bermain">?</button></span><span class="hud" id="hudLvl">Level 1</span><span class="hud" id="hudTime" hidden aria-live="off">⏱ 15:00</span><span class="hud" id="hudDay">Senin · Cerah</span><span class="hud" id="hudSold" hidden></span><span class="hud" id="hudRev" hidden></span><span class="hud" id="score">0 poin</span></div>
     </div>
     <div class="dialog"><div class="avatar" id="avatar"></div><div class="bubble" id="bubble"></div></div>
     <div id="ov" class="right"></div>
@@ -963,6 +963,7 @@ var WHY={
 };
 var tipsOpen=0,keyH=null;
 function mission(o){
+var _nx=o. next;o. next=function(){S.skipTo=null;_nx()};S.skipTo=o. next;
   var tries=0,t0=Date.now(),val="",done=false,sel={},multi=!!o.opts,moved=false,cells=o.cells,vals=[],act=0;
   var keys=["1","2","3","4","5","6","7","8","9","del","0","ok"];
   var cellsHTML=cells?'<div class="cells">'+cells.map(function(c,i){return '<div class="crow"><span>'+c.l+'</span><button class="cell'+(i===0?" act":"")+'" data-act="cell" data-i="'+i+'"><b id="c'+i+'">…</b></button></div>'}).join("")+'</div>':'';
@@ -1510,13 +1511,13 @@ ACT.again=function(){tipsOpen=0;intro()};
 
 
 /* loncat level untuk uji coba */
-function jump(n){
+function jump(n){S.skipTo=null;
   if(keyH)document.removeEventListener("keydown",keyH);
   var nm0=S.name,pts=0;fresh();S.name=nm0;tipsOpen=0;crowd=[];S.P=Math.ceil(S.dprice/1000)*1000;
   $("#layer").innerHTML="";$("#hudSold").hidden=true;$("#hudRev").hidden=true;$("#score").textContent="0 poin";
   if(n===1){belanja()}else if(n===2){ACT.l2()}else if(n===3){ACT.l3()}else if(n===4){ACT.l4()}
 }
-document.querySelector("#jumps").addEventListener("click",function(e){var b=e.target.closest(".jump");if(b&&!b.disabled)jump(+b.dataset.lv)});
+document.querySelector("#jumps").addEventListener("click",function(e){var b=e.target.closest(".jump");if(!b||b.disabled)return;if(b.id==="nextb"){if(typeof S.skipTo==="function"){var f=S.skipTo;S.skipTo=null;f()}else fsNote("Next hanya berfungsi di layar soal. Selesaikan atau pilih langkah ini seperti biasa.");return}jump(+b.dataset.lv)});
 
 /* ---------- batas waktu 15 menit per level + mode guru ---------- */
 var QS=(location.search||"")+(location.hash||""),TLIM=(/[?&#]t=(\d+)/.exec(QS)||[])[1]?+(/[?&#]t=(\d+)/.exec(QS)[1]):900,tm={lv:0,end:0,on:false,iv:null};
