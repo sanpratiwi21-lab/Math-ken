@@ -141,10 +141,11 @@ th{font-size:.7em;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
 .stars{font-size:1.8em;letter-spacing:.15em;color:var(--accent);line-height:1}
 .teaser{border:2px dashed var(--line);border-radius:.9em;padding:.5em .7em}
 .piece{position:fixed;z-index:50;width:9px;height:14px;border-radius:2px;pointer-events:none}
-.rot{position:fixed;inset:0;z-index:99;background:#141326;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;font-family:var(--display);font-size:1.3rem}
+.rot{position:fixed;inset:0;z-index:99999;background:#141326;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;font-family:var(--display);font-size:1.3rem}
 .rot svg{width:84px;height:84px;animation:turn 2.4s ease-in-out infinite}
 @keyframes turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait) and (max-width:700px){.rot{display:flex}}
+@media (orientation:portrait){.rot{display:flex}}
+@media (max-aspect-ratio:1/1){.rot{display:flex}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 
 #ov.right.wide{width:67%}
@@ -1740,7 +1741,8 @@ $("#fsb").addEventListener("click",function(){
 });
 ["fullscreenchange","webkitfullscreenchange"].forEach(function(ev){document.addEventListener(ev,function(){$("#fsb").setAttribute("aria-pressed",!!fsOn())})});
 
-var SHEET_URL="https://script.google.com/macros/s/AKfycbzTgcVPnO31294H09GYzWnCX9QhRJYjyv73O43WIUmlPamgUbDBDRxbLgbH53iJ8I7W/exec";   
+/* ---------- hasil: unduh CSV (siswa) + kirim ke Google Sheets (guru) ---------- */
+var SHEET_URL="";   /* isi dengan alamat Web App Google Apps Script milik guru */
 var SID=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 var REASON={a:"pelanggan bertambah dan untung bersih paling besar",b:"harga paling murah supaya warung paling ramai",c:"pajak paling kecil",d:"tidak mau rugi di hari hujan"};
 function resultRows(){
@@ -1794,7 +1796,7 @@ function howClose(){var o=$("#how");if(o)o.remove();document.removeEventListener
 function howKey(e){if(e.key==="Escape")howClose()}
 function howOpen(){
   howClose();var o=document.createElement("div");o.id="how";o.setAttribute("role","dialog");o.setAttribute("aria-label","Cara bermain");
-  o.innerHTML='<h2>Cara bermain <small style="font-weight:400;opacity:.6">v37</small></h2><ol>'+
+  o.innerHTML='<h2>Cara bermain <small style="font-weight:400;opacity:.6">v38</small></h2><ol>'+
    '<li>Dengarkan telepon dari Bu Sari di sebelah kiri. Ia menceritakan apa yang terjadi di warung.</li>'+
    '<li>Lakukan yang diminta: ketuk tombol atau pelanggan, geser penggeser, atau tekan angka di layar.</li>'+
    '<li>Baca soalnya dengan teliti, lalu tekan <b>Cek</b>.</li>'+
