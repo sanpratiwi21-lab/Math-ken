@@ -207,8 +207,9 @@ table th,table td{font-variant-numeric:tabular-nums}
 #how h2{margin:0;font-family:var(--display)}
 #how ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:.3em}
 #fsnote{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:9;max-width:80%;background:#1C1630;color:#fff;border-radius:.8em;padding:.6em .9em;font-size:max(11px,1.7cqw);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-#idscr{position:absolute;inset:0;z-index:8;background:rgba(28,22,48,.9);display:flex;align-items:center;justify-content:center;font-size:max(10px,1.7cqw)}
-#idscr .card{background:var(--surface);color:var(--ink);border-radius:1em;padding:.9em 1.2em;width:min(92%,46em);display:flex;flex-direction:column;gap:.55em}
+#idscr{position:absolute;inset:0;z-index:8;background:rgba(28,22,48,.9);display:flex;align-items:center;justify-content:center;font-size:max(11px,1.95cqw);touch-action:manipulation}
+#idscr button,#idscr .idf{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#idscr .card{background:var(--surface);color:var(--ink);border-radius:1em;padding:.6em 1em;width:min(96%,52em);max-height:97%;display:flex;flex-direction:column;gap:.4em}
 #idscr h2{margin:0;font-family:var(--display);font-size:1.35em}
 #idscr .idrow{display:flex;gap:.6em}
 .idf{flex:1;border:2px solid var(--line);border-radius:.6em;padding:.25em .6em;min-height:2.6em;cursor:pointer;background:var(--soft)}
@@ -216,10 +217,10 @@ table th,table td{font-variant-numeric:tabular-nums}
 .idf:first-child{flex:2.4}.idf small{display:block;color:var(--muted);font-size:.7em}
 .idf span{font-weight:700;font-size:1.1em}.idf.on span:after{content:"\2502";animation:wait 1s steps(2) infinite}
 .idks{display:flex;flex-wrap:wrap;gap:.3em;align-items:center}.idks b{font-size:.85em;margin-right:.2em}
-.idk{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:.5em;padding:.3em .55em;font:inherit;font-weight:700;cursor:pointer}
+.idk{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:.5em;padding:.45em .7em;min-height:2.4em;font:inherit;font-weight:700;cursor:pointer}
 .idk[aria-pressed="true"]{background:var(--accent,#F0A21B);color:var(--accent-ink,#2E1D00);border-color:transparent}
-#kb{display:flex;flex-direction:column;gap:.3em;align-items:center}#kb div{display:flex;gap:.3em;justify-content:center}
-#kb button{min-width:2em;padding:.4em .3em;border:0;border-radius:.45em;background:var(--soft);color:var(--ink);font:inherit;font-weight:700;box-shadow:0 2px 0 var(--line);cursor:pointer}
+#kb{display:flex;flex-direction:column;gap:.25em;align-items:center}#kb div{display:flex;gap:.3em;justify-content:center}
+#kb button{min-width:2.5em;min-height:2.3em;padding:.3em .3em;border:0;border-radius:.45em;background:var(--soft);color:var(--ink);font:inherit;font-weight:700;box-shadow:0 2px 0 var(--line);cursor:pointer}
 #kb button.w{min-width:8em}#kb button:active{transform:translateY(2px);box-shadow:none}
 #idscr .row2{display:flex;gap:.6em;justify-content:flex-end;align-items:center}
 #idscr .muted{font-size:.8em}
@@ -1750,8 +1751,7 @@ $("#fsb").addEventListener("click",function(){
 });
 ["fullscreenchange","webkitfullscreenchange"].forEach(function(ev){document.addEventListener(ev,function(){$("#fsb").setAttribute("aria-pressed",!!fsOn())})});
 
-/* ---------- hasil: unduh CSV (siswa) + kirim ke Google Sheets (guru) ---------- */
-var SHEET_URL="";   /* isi dengan alamat Web App Google Apps Script milik guru */
+var SHEET_URL="https://script.google.com/macros/s/AKfycbzTgcVPnO31294H09GYzWnCX9QhRJYjyv73O43WIUmlPamgUbDBDRxbLgbH53iJ8I7W/exec";  
 var SID=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 var REASON={a:"pelanggan bertambah dan untung bersih paling besar",b:"harga paling murah supaya warung paling ramai",c:"pajak paling kecil",d:"tidak mau rugi di hari hujan"};
 function resultRows(){
