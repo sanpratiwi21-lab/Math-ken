@@ -899,6 +899,7 @@ ACT.buy=function(b){
 /* ---------- 2. jualan ---------- */
 var selling=null;
 function sell(count,onDone){
+    var od=onDone,fired=false;onDone=function(){if(fired)return;fired=true;od()};
   S.sold=0;S.income=0;$("#layer").innerHTML="";
   var hs=$("#hudSold"),hr=$("#hudRev");hs.hidden=false;hr.hidden=false;
   function hud(){hs.textContent="Terjual "+S.sold+"/"+count;hr.textContent=rp(S.income)}hud();
@@ -918,7 +919,8 @@ function sell(count,onDone){
       if(S.sold>=count){setTimeout(onDone,900)}else{setTimeout(spawn,450)}
     });
   }
-  spawn();
+   spawn();
+  S.gskip=function(){S.sold=count;S.income=count*S.harga;hud();$("#layer").innerHTML="";onDone()};
 }
 function nSun(h){return Math.max(1,Math.min(10,10-(h-10000)/1000))}
 function nRain(h){return Math.max(1,nSun(h)-4)}
@@ -943,11 +945,11 @@ function scaleSVG(m,inc){
 function timbang(inc,day,next){
   var m=S.modal,diff=inc-m,untung=diff>=0;
   setPanel('<div style="color:var(--ink);display:flex;min-height:0;flex:1">'+scaleSVG(m,inc)+'</div><div class="verdict '+(untung?"untung":"rugi")+'" id="vd">'+(untung?"UNTUNG ":"RUGI ")+rp(Math.abs(diff))+'</div><button class="btn" id="nx" data-act="nx" hidden>Lanjut</button>','right');
-  ACT.nx=function(){next()};
+  ACT.nx=function(){next()};S.gskip=function(){S.days[S.cur]=untung?"untung":"rugi";renderWeek();next()};
   setTimeout(function(){
-    var th=Math.max(-18,Math.min(18,diff/m*70)),rr=th*Math.PI/180,dy=90*Math.sin(rr),dx=90*(Math.cos(rr)-1);
+    if(!$("#beam"))return;var th=Math.max(-18,Math.min(18,diff/m*70)),rr=th*Math.PI/180,dy=90*Math.sin(rr),dx=90*(Math.cos(rr)-1);
     $("#beam").style.transform="rotate("+th+"deg)";$("#panL").style.transform="translate("+(-dx)+"px,"+(-dy)+"px)";$("#panR").style.transform="translate("+dx+"px,"+dy+"px)";
-    setTimeout(function(){$("#vd").classList.add("show");$("#nx").hidden=false;
+    setTimeout(function(){if(!$("#vd"))return;$("#vd").classList.add("show");$("#nx").hidden=false;
       S.days[S.cur]=untung?"untung":"rugi";renderWeek();
       if(untung){burst($("#vd"));say("Alhamdulillah, <b>untung "+rp(diff)+"</b>! Pendapatan "+rp(inc)+" lebih besar dari modal "+rp(m)+".","wow")}
       else{say("Aduh, <b>rugi "+rp(-diff)+"</b>. Pendapatan "+rp(inc)+" tidak cukup menutup modal "+rp(m)+".","worry")}
@@ -1259,7 +1261,7 @@ ACT.l3=function(){
     '<div class="mright"><div class="ans"><span class="u">Rp</span><b id="av">0</b></div><div class="bills">'+BILLS.map(function(b){return '<button class="bill note" data-act="bill" data-v="'+b[0]+'" aria-label="Uang '+b[1]+'">'+NOTE[b[0]]+'</button>'}).join("")+'<button class="bill undo" data-act="undo">Urungkan</button></div><button class="btn" data-act="pay">Serahkan</button></div></div><details id="tp"><summary>Tips</summary><p>2% = 2/100 = 0,02. Pajak = 2% × omzet. Contoh: omzet Rp100.000 → pajak 0,02 × 100.000 = Rp2.000.</p></details>','right wide');
   var tp=$("#tp");tp.addEventListener("toggle",function(){if(tp.open)tipsOpen++});
   paint();
-  ACT.bill=function(b){if(done)return;S.hand.push(+b.dataset.v);paint()};
+  S.gskip=function(){if(S.officer)S.officer.remove();l3K()};ACT.bill=function(b){if(done)return;S.hand.push(+b.dataset.v);paint()};
   ACT.undo=function(){if(done)return;S.hand.pop();paint()};
   ACT.pay=function(){
     if(done||!S.hand.length)return;var t=total(),fb=$("#fb");tries++;
@@ -1531,7 +1533,7 @@ function jump(n){S.skipTo=null;
   $("#layer").innerHTML="";$("#hudSold").hidden=true;$("#hudRev").hidden=true;$("#score").textContent="0 poin";
   if(n===1){belanja()}else if(n===2){ACT.l2()}else if(n===3){ACT.l3()}else if(n===4){ACT.l4()}
 }
-document.querySelector("#jumps").addEventListener("click",function(e){var b=e.target.closest(".jump");if(!b||b.disabled)return;if(b.id==="nextb"){if(typeof S.skipTo==="function"){var f=S.skipTo;S.skipTo=null;f()}else fsNote("Next hanya berfungsi di layar soal. Selesaikan atau pilih langkah ini seperti biasa.");return}jump(+b.dataset.lv)});
+document.querySelector("#jumps").addEventListener("click",function(e){var b=e.target.closest(".jump");if(!b||b.disabled)return;if(b.id==="nextb"){guruNext();return}jump(+b.dataset.lv)});
 
 /* ---------- batas waktu 15 menit per level + mode guru ---------- */
 var QS=(location.search||"")+(location.hash||""),TLIM=(/[?&#]t=(\d+)/.exec(QS)||[])[1]?+(/[?&#]t=(\d+)/.exec(QS)[1]):900,tm={lv:0,end:0,on:false,iv:null};
@@ -1779,6 +1781,22 @@ function guruSave(fn,csv){
 var GURU_H="1zluz1zno5u";
 function kh(s){var h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 function guruSet(on){ID.role=on?"guru":"";guru(on)}
+var _sp0=setPanel;setPanel=function(){S.gskip=null;return _sp0.apply(this,arguments)};
+function guruNext(){
+  if(S.gskip){var g=S.gskip;S.gskip=null;g();return}
+  if(typeof S.skipTo==="function"){var f=S.skipTo;S.skipTo=null;f();return}
+  var q=function(s){return panel.querySelector(s)};
+  var click=function(s){var e=q(s);if(e&&!e.disabled){e.click();return true}return false};
+  if(q("#goJual")){panel.querySelectorAll(".item:not(.in)").forEach(function(b){b.click()});click("#goJual");return}
+  if(q("#l4s")){click('#pg .tab[data-v="20"]');click("#l4s");return}
+  if(q("#sd")){var ds={};S.runs.forEach(function(r){ds[r.d]=1});if(Object.keys(ds).length<2){S.runs.push(sim4(10),sim4(30))}l4M1();return}
+  if(q("#plgo")){click('#plc .tab[data-v="20"]');click('#plr .tab[data-v="30"]');click("#plgo");return}
+  if(q("#rd")){click('.tab[data-g="d"][data-v="20"]');click('.tab[data-g="why"]');click("#numg .tab");click("#rd");return}
+  if(q("#l3go")){click("#dg .tab");click("#l3go");return}
+  var skip={dl:1,copy:1,again:1,how:1,key:1},bs=panel.querySelectorAll(".btn[data-act]:not(.ghost)");
+  for(var i=0;i<bs.length;i++){if(!skip[bs[i].dataset.act]&&!bs[i].disabled){bs[i].click();return}}
+  fsNote("Tidak ada langkah berikutnya di layar ini.");
+}
 function guruPrompt(onOk,onBack){
   var old=$("#gl");if(old)old.remove();
   var o=document.createElement("div");o.id="gl";o.setAttribute("role","dialog");o.setAttribute("aria-label","Masuk guru");var code="";
